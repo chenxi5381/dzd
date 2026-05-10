@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>送货单</title>
+    <style>
+        @page { size: 241mm 139mm; margin: 8mm; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: SimHei, 'SimSun', sans-serif; font-size: 9pt; color: #000; width: 225mm; }
+        .container { width: 225mm; margin: 0 auto; }
+        .header { margin-bottom: 4px; position: relative; }
+        .header img { height: 17pt; }
+        .header .company { font-size: 14pt; font-weight: bold; }
+        .header .pinyin { font-size: 8pt; }
+        .header .doc-no { font-size: 10pt; font-weight: bold; text-align: right; }
+        .title-area { text-align: center; margin: 2px 0; }
+        .title { font-size: 14pt; font-weight: bold; }
+        .title-en { font-size: 8pt; }
+        .info-row { margin-bottom: 4px; font-size: 9pt; }
+        .info-row-en { margin-bottom: 3px; font-size: 7pt; color: #666; }
+        .info-item { flex: 1; }
+        .info-label { font-size: 9pt; }
+        .info-label-en { font-size: 7pt; color: #666; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 3px; }
+        th, td { border: 1px solid #000; padding: 2px 3px; font-size: 8pt; text-align: center; height: 2em; }
+        th { background: #f0f0f0; }
+        th .cn { font-size: 7pt; }
+        th .en { font-size: 6pt; color: #666; }
+        td { text-align: center; }
+        td.right { text-align: right; }
+        .remark-row td { text-align: left; padding: 2px 4px; font-size: 7pt; height: 24px; }
+        .signature-area { margin-top: 4px; padding: 0 10px; }
+        .signature-left { font-size: 8pt; width: 120px; }
+        .signature-right { text-align: center; font-size: 8pt; width: 120px; }
+        .stamp-area { height: 38px; text-align: center; margin-bottom: 2px; }
+        .stamp-area img { max-height: 35px; opacity: 0.7; }
+        .note { font-size: 6pt; margin-top: 2px; line-height: 1.3; }
+        @media print { body { -webkit-print-color-adjust: exact; } .no-print { display: none !important; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header" style="display:flex;align-items:center;justify-content:center;gap:8px;position:relative;">
+            <div style="display:flex;align-items:center;gap:8px;">
+                {% if company.logo_path %}<img src="{{ base_url }}{{ company.logo_path }}" style="height:17pt;">{% endif %}
+                <div>
+                    <div class="company">{{ company.company_name }}</div>
+                    <div class="pinyin">{{ company.company_pinyin }} TEXTILE CO.,LTD</div>
+                </div>
+            </div>
+            <div class="doc-no" style="position:absolute;right:0;top:50%;transform:translateY(-50%);">NO: {{ delivery.delivery_no }}</div>
+        </div>
+        <div class="title-area">
+            <div class="title">送 货 单</div>
+            <div class="title-en">DELIVERY NOTE</div>
+        </div>
+        <div class="info-row">
+            <table style="width:100%;border:none;border-collapse:collapse;">
+                <tr>
+                    <td style="border:none;font-size:9pt;">客户: {{ delivery.customer_name }}</td>
+                    <td style="border:none;font-size:9pt;">联系人: {{ delivery.contact }}</td>
+                    <td style="border:none;font-size:9pt;text-align:right;">送货日期: {{ delivery.delivery_date }}</td>
+                </tr>
+            </table>
+        </div>
+        <div class="info-row-en">
+            <table style="width:100%;border:none;border-collapse:collapse;">
+                <tr>
+                    <td style="border:none;font-size:7pt;color:#666;">Customer</td>
+                    <td style="border:none;font-size:7pt;color:#666;">Contact</td>
+                    <td style="border:none;font-size:7pt;color:#666;text-align:right;">Delivery Date</td>
+                </tr>
+            </table>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th width="28mm"><span class="cn">订单号</span><br><span class="en">PO No.</span></th>
+                    <th width="28mm"><span class="cn">指令号</span><br><span class="en">INST No.</span></th>
+                    <th width="35mm"><span class="cn">品名</span><br><span class="en">DESCRIP.</span></th>
+                    <th width="22mm"><span class="cn">颜色</span><br><span class="en">COLOR</span></th>
+                    <th width="28mm"><span class="cn">规格</span><br><span class="en">SIZE</span></th>
+                    <th width="16mm"><span class="cn">单位</span><br><span class="en">CNT</span></th>
+                    <th width="18mm"><span class="cn">数量</span><br><span class="en">QTY</span></th>
+                    <th width="24mm"><span class="cn">单价</span><br><span class="en">U/PRICE</span></th>
+                    <th width="26mm"><span class="cn">金额</span><br><span class="en">AMOUNT</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in delivery.items %}
+                <tr>
+                    <td>{{ item.order_no }}</td>
+                    <td>{{ item.instruction_no }}</td>
+                    <td>{{ item.product_name }}</td>
+                    <td>{{ item.color }}</td>
+                    <td>{{ item.spec }}</td>
+                    <td>{{ item.unit }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td class="right">{{ "%.2f"|format(item.unit_price) }}</td>
+                    <td class="right">{{ "%.2f"|format(item.amount) }}</td>
+                </tr>
+                {% endfor %}
+                {% if delivery.items|length < 4 %}
+                {% for i in range(4 - delivery.items|length) %}
+                <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+                {% endfor %}
+                {% endif %}
+                <tr class="remark-row">
+                    <td colspan="9">备注 Remark: {{ delivery.remark or '' }}</td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="signature-area">
+            <table style="width:100%;border:none;border-collapse:collapse;">
+                <tr>
+                    <td style="border:none;width:50%;font-size:8pt;vertical-align:bottom;">
+                        <div style="position:relative;">
+                            <span>送货人(单位): ____{{ delivered_by }}____<br>
+                            <span style="font-size:6pt;">Delivered by</span></span>
+                            {% if export_mode and company.stamp_path %}
+                            <img src="{{ base_url }}{{ company.stamp_path }}" style="position:absolute;left:0;bottom:0;width:4cm;height:4cm;opacity:0.6;">
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td style="border:none;width:50%;text-align:right;font-size:8pt;vertical-align:bottom;">
+                        收货人(单位): _______________<br>
+                        <span style="font-size:6pt;">Received by</span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div class="note no-print">注: 以上货物一经签收,请于七天内品检,一经贵公司加工或裁剪,我司不与承担责任。</div>
+    </div>
+    {% if not export_mode %}<script>
+if (window.location.search.includes('token=')) {
+    history.replaceState({}, '', window.location.pathname);
+}
+window.onload=function(){window.print();window.onafterprint=function(){window.close();};};</script>{% endif %}
+    </body>
+</html>

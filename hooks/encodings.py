@@ -1,0 +1,1 @@
+hiddenimports = ["encodings", "encodings.utf_8", "encodings.gb2312", "encodings.gbk", "encodings.gb18030", "encodings.ascii"]
